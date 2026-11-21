@@ -34,6 +34,7 @@ varivel    WORD 5
 print_text      WORD    0h      ;recebe endereço da string pára ser impressa em pritnf
 text_index      WORD    0d
 column_index    WORD    0d
+corpo_snake     TAB     100d
 
 ;------------------------------------------------------------------------------
 ; ZONA II: definicao de tabela de interrupções
@@ -144,6 +145,9 @@ printfsnake:    CMP     R1, R3
                 JMP.Z   printfEndsnake  
 
                 CALL print
+                MOV     R4, M[CURSOR]   ;corrigir isso
+                MOV     M[R1 + corpo_snake], R4
+                ;tenho que mudar esse R1 por um registrador exclusivo para esse indice
 
                 INC     R1
                 JMP     printfsnake
@@ -157,23 +161,14 @@ printfEndsnake:  MOV     M[text_index], R0
         POP     R1
         RET
 ;------------------------------------------------------------------------------
-; Movimento da snake para cima
+; Movimento da snake
 ;------------------------------------------------------------------------------
-mov_cima: PUSH R1 
+mover:  PUSH R1 
         PUSH R2
         PUSH R3
-        PUSH R4
-        PUSH R5
 
-looping_cima:CMP R1, 0d
-        JMP.Z EndLoop_cima
-        CALL spawn_snake                ;eu preciso entender melhor como
-        DEC R1                          ;vou administrar os registradores
-        DEC R5
-        JMP looping_cima
 
-EndLoop_cima:   POP R5
-        POP R4
+
         POP R3
         POP R2
         POP R1

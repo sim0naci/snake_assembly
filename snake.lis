@@ -22,6 +22,7 @@
 	print_text                       8010         VARIABLE
 	text_index                       8011         VARIABLE
 	column_index                     8012         VARIABLE
+	corpo_snake                      8013            TABLE
 	print                            0002            LABEL
 	Printlinha                       0010            LABEL
 	printflooplinha                  0016            LABEL
@@ -31,12 +32,10 @@
 	printfEndLoopwall                003E            LABEL
 	spawn_snake                      0044            LABEL
 	printfsnake                      004B            LABEL
-	printfEndsnake                   0053            LABEL
-	mov_cima                         005A            LABEL
-	looping_cima                     005F            LABEL
-	EndLoop_cima                     0069            LABEL
-	Main                             006F            LABEL
-	Cycle                            00A5            LABEL
-	Halt                             00A6            LABEL
-	funcao                           00A7            LABEL
-	interrupcao                      00AE            LABEL
+	printfEndsnake                   0057            LABEL
+	mover                            005E            LABEL
+	Main                             0065            LABEL
+	Cycle                            009B            LABEL
+	Halt                             009C            LABEL
+	funcao                           009D            LABEL
+	interrupcao                      00A4            LABEL
