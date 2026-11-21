@@ -14,6 +14,7 @@ ROW_POSITION	EQU	0d
 COL_POSITION	EQU	0d
 ROW_SHIFT	EQU	8d
 COLUMN_SHIFT	EQU	8d
+ESPACO          EQU     ' '
 
 
 ;TIMER_UNIT
@@ -30,7 +31,7 @@ parede      STR  '#', FIM_TEXTO
 teste_str   STR  'HELLO WORLD!', FIM_TEXTO
 varivel    WORD 5
 
-print_text      WORD    0h      ;recebe endereço da string pára ser empressa em pritnf
+print_text      WORD    0h      ;recebe endereço da string pára ser impressa em pritnf
 text_index      WORD    0d
 column_index    WORD    0d
 
@@ -48,41 +49,49 @@ JMP     Main
 
 
 ;------------------------------------------------------------------------------
-; Mapa(Celling and Floor)
+;função para printar caracteres
 ;------------------------------------------------------------------------------
-Printlinha:         PUSH R1     ;recebe valor linha  
-                PUSH R2     ;recebe endereço string
-                PUSH R3
-                PUSH R4
-                PUSH R5
+print:  PUSH R1 
+        PUSH R2
+        PUSH R3
 
-                MOV     M[print_text], R2       ;passando o endereço bruto da string para print_text
-
-
-        
-printflooplinha:     MOV     R2, M[print_text]       ;passando para R2 o endereço do primeiro caracter da string
-                ADD     R2, M[text_index]       ;somando o index no endereço
-                MOV     R2, M[R2]
-
-
-                CMP     M[column_index], R5
-                JMP.Z   printfEndLooplinha   
-
-                MOV     R4, R1
-                MOV     R3, M[column_index]
-                SHL     R4, ROW_SHIFT
-                OR      R4, R3
-                MOV     M[CURSOR], R4
+                SHL     R1, ROW_SHIFT
+                OR      R1, M[column_index]
+                MOV     M[CURSOR], R1
 
                 MOV     M[IO_WRITE], R2
 
-                INC     M[column_index]
+
+        POP R3
+        POP R2
+        POP R1
+        RET
+
+;------------------------------------------------------------------------------
+; Mapa(Celling and Floor)
+;------------------------------------------------------------------------------
+Printlinha:     PUSH R1     ;recebe valor da primeira coluna 
+                PUSH R2         ;recebe endereço string
+                PUSH R3         ;recebe o valor da ultima coluna
+                PUSH R4
+                MOV     M[print_text], R2              ;passando o endereço bruto da string para print_text
+
+
+        
+printflooplinha:     MOV     R2, M[print_text]          ;passando para R2 o endereço do primeiro caracter da string
+                ADD     R2, M[text_index]               ;somando o index no endereço
+                MOV     R2, M[R2]
+
+
+                CMP     M[column_index], R3
+                JMP.Z   printfEndLooplinha   
+
+                CALL print
+                INC M[column_index]
+
                 JMP     printflooplinha
 
-printfEndLooplinha:  MOV     M[text_index], R0
-                MOV     M[column_index], R0
-
-                POP R5
+printfEndLooplinha:   MOV M[column_index], R0  
                 POP R4
                 POP R3
                 POP R2
@@ -97,38 +106,23 @@ printfEndLooplinha:  MOV     M[text_index], R0
 Printwall:      PUSH R1                         ;recebe valor linha  
                 PUSH R2                         ;recebe endereço string
                 PUSH R3
-                PUSH R4
-                PUSH R5
 
-                MOV     M[print_text], R2       ;passando o endereço bruto da string para print_text
-
-
+                MOV     M[print_text], R2
         
 printfloopwall:     MOV     R2, M[print_text]   ;passando para R2 o endereço do primeiro caracter da string
                 ADD     R2, M[text_index]       ;somando o index no endereço
                 MOV     R2, M[R2]
 
 
-                CMP     R1, R5
+                CMP     R1, R3
                 JMP.Z   printfEndLoopwall       ;quando o numero de colunas/linhas atual(R1) for igual a R5, sai do looping
 
-                MOV     R4, R1                  ;salvando a linha em R4
-                MOV     R3, M[column_index]     ;salvando em R3 o atual numero de coluna
-                SHL     R4, ROW_SHIFT           ;shiftlef no R4
-                OR      R4, R3                  ;somando linha com coluna em R4
-                MOV     M[CURSOR], R4           ;passando a linha+coluna para o cursor
-
-                MOV     M[IO_WRITE], R2         ;passando para o IO_WRITE a estrutura da parede = "#"
-
-
+                CALL print
                 INC     R1                      ;incrementando a coluna
                 JMP     printfloopwall
 
-printfEndLoopwall:  MOV     M[text_index], R0   ;zera a variavel text_index
-                MOV     M[column_index], R0     ;zera a variavel column_index
+printfEndLoopwall:      MOV     M[column_index], R0     ;zera a variavel column_index
 
-                POP R5
-                POP R4
                 POP R3
                 POP R2
                 POP R1
@@ -142,45 +136,26 @@ spawn_snake:    PUSH R1
                 PUSH R2
                 PUSH R3
                 PUSH R4
-                PUSH R5
-                PUSH R6
 
-                MOV     M[print_text], R2       ;passando o endereço bruto da string para print_text
-                MOV     R6, R1
-                SUB     R6, R5
+                MOV     M[print_text], R2
+                MOV     R2, M[R2]      
 
-
-printfsnake:    MOV     R2, M[print_text]       ;passando para R2 o endereço do primeiro caracter da string
-                ADD     R2, M[text_index]       ;somando o index no endereço
-                MOV     R2, M[R2]
-
-
-                CMP     R1, R5
+printfsnake:    CMP     R1, R3
                 JMP.Z   printfEndsnake  
 
-                MOV     R4, R1
-                MOV     R3, M[column_index]
-                SHL     R4, ROW_SHIFT
-                OR      R4, R3
-                MOV     M[CURSOR], R4
-
-                MOV     M[IO_WRITE], R2
+                CALL print
 
                 INC     R1
                 JMP     printfsnake
 
 printfEndsnake:  MOV     M[text_index], R0
-        MOV     M[column_index], R0             ;zera a variavel column_index
-        SUB     R1, R6
+        ;MOV     M[column_index], R0             ;zera a variavel column_index
 
-        RET
-
-        POP     R6
-        POP     R5
         POP     R4
         POP     R3
         POP     R2
         POP     R1
+        RET
 ;------------------------------------------------------------------------------
 ; Movimento da snake para cima
 ;------------------------------------------------------------------------------
@@ -189,7 +164,6 @@ mov_cima: PUSH R1
         PUSH R3
         PUSH R4
         PUSH R5
-        PUSH R6
 
 looping_cima:CMP R1, 0d
         JMP.Z EndLoop_cima
@@ -198,13 +172,14 @@ looping_cima:CMP R1, 0d
         DEC R5
         JMP looping_cima
 
-EndLoop_cima:   POP R6
-        POP R5
+EndLoop_cima:   POP R5
         POP R4
         POP R3
         POP R2
         POP R1
         RET
+
+;printar espaços vazios e # é muito demorado, então vou implementar uma função que faça isso
 
 
 
@@ -214,44 +189,43 @@ Main:	        ENI
 		MOV	R1, CURSOR_INIT		; We need to initialize the cursor 
 		MOV	M[ CURSOR ], R1		; with value CURSOR_INIT
 
+                ; Inicializa variáveis globais
+                MOV     M[print_text], R0
+                MOV     M[text_index], R0
+                MOV     M[column_index], R0   
 
-                ;--- parede de cima ---
+
+                ;--- teto ---
                 MOV     R1, 0d                  ;primeira linha da tela
                 MOV     R2, parede
-                MOV     R5, 80d                 ;ultima coluna da tela
+                MOV     R3, 80d                 ;ultima coluna da tela
                 CALL Printlinha
 
-                ;--- parede de baixo ---
+                ;--- piso ---
                 MOV R1, 23d                     ;ultima linha da tela
                 CALL Printlinha
 
                 ;--- parede esquerda ---
                 MOV R1, 1d                      ;segunda linha da tela(ja existe o teto)
-                MOV R5, 23d                     ;ultima linha da tela
+                MOV R3, 23d                     ;ultima linha da tela
+                MOV M[column_index], R0
                 CALL Printwall
 
                 ;--- parede direita ---
                 MOV R1, 1d                      ;segunda linha da tela
-                MOV R6, 79d                     ;ultima coluna da tela
-                MOV M[column_index], R6         ;passando a coluna para column_index para que a funcao ja comece nessa coluna
-                MOV R5, 23d                     ;ultima linha da tela
+                MOV R4, 79d                     ;ultima coluna da tela
+                MOV M[column_index], R4         ;passando a coluna para column_index para que a funcao ja comece nessa coluna
+                MOV R3, 23d                     ;ultima linha da tela
                 CALL Printwall
 
                 ;-- spawn da snake ---
-                MOV R1, 12d                     ;linha que a snake vai spawnar
-                MOV R6, 40d                     ;coluna que a cobra vai spawnar
-                MOV M[column_index], R6
-                MOV R5, 15d                     ;tamanho maximo da snake no spawn
-                ;CALL spawn_snake
-
-                CALL mov_cima
+                MOV R1, 12d                     ;linha do primeiro caracter da snake
+                MOV R4, 40d                     ;coluna que a cobra vai spawnar
+                MOV M[column_index], R4
+                MOV R3, 15d                     ;linha do ultimo caracter da snake
+                CALL spawn_snake
+                ;CALL mov_cima
                 
-                
-
-
-
-
-
 
 Cycle: 			BR		Cycle	
 Halt:           BR		Halt
