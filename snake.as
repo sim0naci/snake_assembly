@@ -163,22 +163,55 @@ mover:  PUSH R1
         MOV     R2, M[tamanho_snake]
         SUB     R2, 1
 
-        MOV     R1, M[R2 + corpo_snake]
+        MOV     R3, M[direcao]
+
+
+        MOV     R1, M[R2 + corpo_snake]         ;calda da snake
         MOV     M[CURSOR], R1
         MOV     R2, ESPACO
         MOV     M[IO_WRITE], R2
 
-        MOV     R1, M[corpo_snake]
-        SUB     R1, 0100h
+
+        MOV     R1,M[corpo_snake]
+        ;cima = 0
+        ;baixo = 1
+        ;esquerda = 2
+        ;direita = 3
+        CMP     R3, R0
+        JMP.Z   mov_cima
+
+        CMP     R3, 1
+        JMP.Z   mov_baixo
+
+        CMP     R3, 2
+        JMP.Z   mov_esquerda
+
+        JMP     mov_direita
+
+mov_cima:SUB     R1, 0100h                               ;linha logo acima da cabeca
         MOV     M[CURSOR], R1
-        MOV     R2, PAREDE
-        MOV     M[IO_WRITE], R2
+        JMP     desenha_cabeca
+
+mov_baixo:ADD     R1, 0100h
+        MOV     M[CURSOR], R1
+        JMP desenha_cabeca
+
+mov_esquerda:SUB     R1, 0001h     
+        MOV     M[CURSOR], R1
+        JMP desenha_cabeca
+
+mov_direita:ADD     R1, 0001h     
+        MOV     M[CURSOR], R1
 
 
-        MOV     R2, M[tamanho_snake]
-        DEC     R2
-mover_looping:  CMP R2, R0
-        JMP.Z   mover_Endlooping
+desenha_cabeca: MOV     R2, PAREDE
+                MOV     M[IO_WRITE], R2
+
+                MOV     R2, M[tamanho_snake]
+                DEC     R2
+
+mover_looping:  CMP R2, R0                              ;passa todos os gomos da snake uma casa para trás
+        JMP.Z   mover_Endlooping                        ;liberando lugar para a nova posição da cabeça
         MOV     R3, R2
         DEC     R3
         MOV     R4, M[R3 + corpo_snake]
@@ -204,6 +237,9 @@ Main:	        ENI
                 MOV     M[print_text], R0
                 MOV     M[text_index], R0
                 MOV     M[column_index], R0   
+                MOV     M[direcao], R0
+                MOV     R1, 3
+                MOV     M[tamanho_snake],R1
 
 
                 ;--- teto ---
@@ -240,6 +276,26 @@ Main:	        ENI
                 
                 CALL mover
                 CALL mover
+                CALL mover
+                CALL mover
+                CALL mover
+                CALL mover
+                CALL mover
+                MOV R3, 2
+                MOV M[direcao], R3
+                CALL mover
+                CALL mover
+                CALL mover
+                CALL mover
+                MOV R3, 1
+                MOV M[direcao], R3
+                CALL mover
+                CALL mover
+                CALL mover
+                CALL mover
+
+                MOV R3, 3
+                MOV M[direcao], R3
                 CALL mover
                 CALL mover
                 CALL mover

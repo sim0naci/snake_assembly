@@ -36,10 +36,15 @@
 	printfsnake                      003E            LABEL
 	printfEndsnake                   004D            LABEL
 	mover                            0055            LABEL
-	mover_looping                    0072            LABEL
-	mover_Endlooping                 007E            LABEL
-	Main                             0085            LABEL
-	Cycle                            00C9            LABEL
-	Halt                             00CA            LABEL
-	funcao                           00CB            LABEL
-	interrupcao                      00D2            LABEL
+	mov_cima                         0076            LABEL
+	mov_baixo                        007C            LABEL
+	mov_esquerda                     0082            LABEL
+	mov_direita                      0088            LABEL
+	desenha_cabeca                   008C            LABEL
+	mover_looping                    0093            LABEL
+	mover_Endlooping                 009F            LABEL
+	Main                             00A6            LABEL
+	Cycle                            0116            LABEL
+	Halt                             0117            LABEL
+	funcao                           0118            LABEL
+	interrupcao                      011F            LABEL
