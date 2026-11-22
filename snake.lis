@@ -16,26 +16,30 @@
 	ROW_SHIFT                        0008         CONSTANT
 	COLUMN_SHIFT                     0008         CONSTANT
 	ESPACO                           0020         CONSTANT
-	parede                           8000           STRING
-	teste_str                        8002           STRING
-	varivel                          800F         VARIABLE
-	print_text                       8010         VARIABLE
-	text_index                       8011         VARIABLE
-	column_index                     8012         VARIABLE
-	corpo_snake                      8013            TABLE
+	PAREDE                           0023         CONSTANT
+	teste_str                        8000           STRING
+	varivel                          800D         VARIABLE
+	print_text                       800E         VARIABLE
+	text_index                       800F         VARIABLE
+	column_index                     8010         VARIABLE
+	corpo_snake                      8011            TABLE
+	tamanho_snake                    8075         VARIABLE
+	direcao                          8076         VARIABLE
 	print                            0002            LABEL
 	Printlinha                       0010            LABEL
-	printflooplinha                  0016            LABEL
-	printfEndLooplinha               0025            LABEL
-	Printwall                        002C            LABEL
-	printfloopwall                   0031            LABEL
-	printfEndLoopwall                003E            LABEL
-	spawn_snake                      0044            LABEL
-	printfsnake                      004B            LABEL
-	printfEndsnake                   0057            LABEL
-	mover                            005E            LABEL
-	Main                             0065            LABEL
-	Cycle                            009B            LABEL
-	Halt                             009C            LABEL
-	funcao                           009D            LABEL
-	interrupcao                      00A4            LABEL
+	printflooplinha                  0014            LABEL
+	printfEndLooplinha               001E            LABEL
+	Printwall                        0025            LABEL
+	printfloopwall                   0028            LABEL
+	printfEndLoopwall                0030            LABEL
+	spawn_snake                      0036            LABEL
+	printfsnake                      003E            LABEL
+	printfEndsnake                   004D            LABEL
+	mover                            0055            LABEL
+	mover_looping                    0072            LABEL
+	mover_Endlooping                 007E            LABEL
+	Main                             0085            LABEL
+	Cycle                            00C9            LABEL
+	Halt                             00CA            LABEL
+	funcao                           00CB            LABEL
+	interrupcao                      00D2            LABEL
