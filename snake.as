@@ -16,6 +16,11 @@ ROW_SHIFT	EQU	8d
 COLUMN_SHIFT	EQU	8d
 ESPACO          EQU     ' '
 PAREDE          EQU     '#'
+TIMER_COUNT     EQU     FFF6h
+TIMER_CONTROL   EQU     FFF7h
+INT_MASK        EQU     FFFAh
+INT_MASK_VAL    EQU     8000h
+VELOCIDADE      EQU     5d
 
 
 ;TIMER_UNIT
@@ -28,19 +33,19 @@ PAREDE          EQU     '#'
 ;------------------------------------------------------------------------------
 ORIG 8000h
 
-teste_str   STR  'HELLO WORLD!', FIM_TEXTO
-varivel    WORD 5
-
 print_text      WORD    0h      ;recebe endereço da string pára ser impressa em pritnf
 text_index      WORD    0d
 column_index    WORD    0d
 corpo_snake     TAB     100d
 tamanho_snake   WORD    3d
 direcao         WORD    0d
+tick            WORD    0d
 
 ;------------------------------------------------------------------------------
-; ZONA II: definicao de tabela de interrupções
+; ZONA III: definicao de tabela de interrupções
 ;------------------------------------------------------------------------------
+ORIG    FE0Fh
+INT15   WORD    int_timer
 
 ;------------------------------------------------------------------------------
 ; ZONA IV: codigo
@@ -228,6 +233,72 @@ mover_Endlooping:MOV    M[corpo_snake], R1
         RET
 
 
+;------------------------------------------------------------------------------
+; int_timer
+;------------------------------------------------------------------------------
+int_timer:      PUSH R1
+
+                MOV R1, 1
+                MOV M[tick], R1
+
+                MOV R1, VELOCIDADE
+                MOV M[TIMER_COUNT], R1
+
+                MOV R1, 1
+                MOV M[TIMER_CONTROL], R1
+
+
+
+                POP R1
+                RTI
+
+
+;------------------------------------------------------------------------------
+; Função para ler as teclas do usuário
+;------------------------------------------------------------------------------
+le_teclado:     PUSH R1 
+                PUSH R2
+
+                MOV R1, M[IO_STATUS]
+                CMP R1,R0
+                JMP.Z fim_teclado       ;se o usario não clicou nada, sai da função
+                MOV R1, M[IO_READ]
+                MOV R2, M[direcao]
+
+                CMP R1, 'w'
+                JMP.NZ tecla_s
+                CMP R2, 1d
+                JMP.Z fim_teclado
+                MOV R2, 0d
+                MOV M[direcao], R2
+
+                tecla_s: CMP R1, 's'
+                JMP.NZ tecla_a
+                CMP R2, 0d
+                JMP.Z fim_teclado
+                MOV R2, 1d
+                MOV M[direcao], R2
+
+                tecla_a: CMP R1, 'a'
+                JMP.NZ tecla_d
+                CMP R2, 3d
+                JMP.Z fim_teclado
+                MOV R2, 2d
+                MOV M[direcao], R2
+
+                tecla_d: CMP R1, 'd'
+                JMP.NZ fim_teclado
+                CMP R2, 2d 
+                JMP.Z fim_teclado
+                MOV R2, 3d
+                MOV M[direcao], R2
+
+
+fim_teclado:    POP R2
+                POP R1
+                RET
+
+
 Main:	        ENI
 		MOV	R1, INITIAL_SP
 		MOV	SP, R1		 	; We need to initialize the stack
@@ -241,6 +312,7 @@ Main:	        ENI
                 MOV     M[direcao], R0
                 MOV     R1, 3
                 MOV     M[tamanho_snake],R1
+                MOV     M[tick], R0
 
 
                 ;--- teto ---
@@ -273,40 +345,24 @@ Main:	        ENI
                 MOV R3, 15d                     ;linha do ultimo caracter da snake
                 CALL spawn_snake
 
+                MOV R1, INT_MASK_VAL
+                MOV M[INT_MASK], R1
 
+                ;dando a partida
+                MOV R1, VELOCIDADE
+                MOV M[TIMER_COUNT], R1
+                MOV R1, 1d
+                MOV M[TIMER_CONTROL], R1
                 
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-                MOV R3, 2
-                MOV M[direcao], R3
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-                MOV R3, 1
-                MOV M[direcao], R3
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-
-                MOV R3, 3
-                MOV M[direcao], R3
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-                CALL mover
-
-
                 
 
-Cycle: 			BR		Cycle	
+Cycle:  CALL le_teclado
+	MOV R1, M[tick]
+        CMP R1, R0
+        JMP.Z Cycle
+        MOV M[tick], R0
+        CALL mover
+        JMP Cycle
 Halt:           BR		Halt
 
 

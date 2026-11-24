@@ -17,14 +17,19 @@
 	COLUMN_SHIFT                     0008         CONSTANT
 	ESPACO                           0020         CONSTANT
 	PAREDE                           0023         CONSTANT
-	teste_str                        8000           STRING
-	varivel                          800D         VARIABLE
-	print_text                       800E         VARIABLE
-	text_index                       800F         VARIABLE
-	column_index                     8010         VARIABLE
-	corpo_snake                      8011            TABLE
-	tamanho_snake                    8075         VARIABLE
-	direcao                          8076         VARIABLE
+	TIMER_COUNT                      FFF6         CONSTANT
+	TIMER_CONTROL                    FFF7         CONSTANT
+	INT_MASK                         FFFA         CONSTANT
+	INT_MASK_VAL                     8000         CONSTANT
+	VELOCIDADE                       0005         CONSTANT
+	print_text                       8000         VARIABLE
+	text_index                       8001         VARIABLE
+	column_index                     8002         VARIABLE
+	corpo_snake                      8003            TABLE
+	tamanho_snake                    8067         VARIABLE
+	direcao                          8068         VARIABLE
+	tick                             8069         VARIABLE
+	INT15                            FE0F         VARIABLE
 	print                            0002            LABEL
 	Printlinha                       0010            LABEL
 	printflooplinha                  0014            LABEL
@@ -43,8 +48,14 @@
 	desenha_cabeca                   008C            LABEL
 	mover_looping                    0093            LABEL
 	mover_Endlooping                 009F            LABEL
-	Main                             00A6            LABEL
-	Cycle                            0116            LABEL
-	Halt                             0117            LABEL
-	funcao                           0118            LABEL
-	interrupcao                      011F            LABEL
+	int_timer                        00A6            LABEL
+	le_teclado                       00B5            LABEL
+	tecla_s                          00CC            LABEL
+	tecla_a                          00D8            LABEL
+	tecla_d                          00E4            LABEL
+	fim_teclado                      00F0            LABEL
+	Main                             00F3            LABEL
+	Cycle                            013D            LABEL
+	Halt                             014A            LABEL
+	funcao                           014B            LABEL
+	interrupcao                      0152            LABEL
