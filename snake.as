@@ -20,7 +20,17 @@ TIMER_COUNT     EQU     FFF6h
 TIMER_CONTROL   EQU     FFF7h
 INT_MASK        EQU     FFFAh
 INT_MASK_VAL    EQU     8000h
-VELOCIDADE      EQU     5d
+VELOCIDADE      EQU     2d
+
+DIRECAO_CIMA   EQU      0d   ;preciso substituir todas essas constantes no codigo    
+DIRECAO_BAIXO  EQU      1d 
+DIRECAO_ESQUERDA EQU    2d       
+DIRECAO_DIREITA  EQU    3d
+
+TECLA_PARA_CIMA  EQU     'w'
+TECLA_PARA_BAIXO EQU     's'
+TECLA_PARA_ESQUERDA EQU  'a'
+TECLA_PARA_DIREITA EQU   'd'
 
 
 ;TIMER_UNIT
@@ -33,18 +43,18 @@ VELOCIDADE      EQU     5d
 ;------------------------------------------------------------------------------
 ORIG 8000h
 
-print_text      WORD    0h      ;recebe endereço da string pára ser impressa em pritnf
+print_text      WORD    0h      ;recebe endereço da string para ser impressa em pritnf
 text_index      WORD    0d
 column_index    WORD    0d
-corpo_snake     TAB     100d
-tamanho_snake   WORD    3d
-direcao         WORD    0d
+corpo_snake     TAB     100d    ;tabela com as posições dos gomos da snake
+tamanho_snake   WORD    3d      ;tamanho inicial da snake
+direcao         WORD    0d      ;direção inicial da snake
 tick            WORD    0d
 
 ;------------------------------------------------------------------------------
 ; ZONA III: definicao de tabela de interrupções
 ;------------------------------------------------------------------------------
-ORIG    FE0Fh
+        ORIG    FE0Fh
 INT15   WORD    int_timer
 
 ;------------------------------------------------------------------------------
@@ -363,6 +373,7 @@ Cycle:  CALL le_teclado
         MOV M[tick], R0
         CALL mover
         JMP Cycle
+
 Halt:           BR		Halt
 
 
