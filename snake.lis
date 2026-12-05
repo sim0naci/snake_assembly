@@ -26,6 +26,9 @@
 	DIRECAO_BAIXO                    0001         CONSTANT
 	DIRECAO_ESQUERDA                 0002         CONSTANT
 	DIRECAO_DIREITA                  0003         CONSTANT
+	LINHA_SPAWN_CABECA               000C         CONSTANT
+	LINHA_SPAWN_CAUDA                000F         CONSTANT
+	COLUNA_SPAWN                     0028         CONSTANT
 	TECLA_PARA_CIMA                  0077         CONSTANT
 	TECLA_PARA_BAIXO                 0073         CONSTANT
 	TECLA_PARA_ESQUERDA              0061         CONSTANT
@@ -33,6 +36,10 @@
 	TAMANHO_INICIAL_SNAKE            0003         CONSTANT
 	LINHA                            0100         CONSTANT
 	COLUNA                           0001         CONSTANT
+	PRIMEIRA_LINHA_DO_MAPA           0003         CONSTANT
+	ULTIMA_LINHA_DO_MAPA             0017         CONSTANT
+	PRIMEIRA_COLUNA_DO_MAPA          0000         CONSTANT
+	ULTIMA_COLUNA_DO_MAPA            004F         CONSTANT
 	print_text                       8000         VARIABLE
 	text_index                       8001         VARIABLE
 	column_index                     8002         VARIABLE
@@ -42,31 +49,31 @@
 	tick                             8069         VARIABLE
 	INT15                            FE0F         VARIABLE
 	print                            0002            LABEL
-	Printlinha                       0010            LABEL
-	printflooplinha                  0014            LABEL
-	printfEndLooplinha               001E            LABEL
-	Printwall                        0025            LABEL
-	printfloopwall                   0028            LABEL
-	printfEndLoopwall                0030            LABEL
-	spawn_snake                      0036            LABEL
-	printfsnake                      003E            LABEL
-	printfEndsnake                   004D            LABEL
-	mover                            0055            LABEL
-	mov_cima                         0077            LABEL
-	mov_baixo                        007D            LABEL
-	mov_esquerda                     0083            LABEL
-	mov_direita                      0089            LABEL
-	desenha_cabeca                   008D            LABEL
-	mover_looping                    0094            LABEL
-	mover_Endlooping                 00A0            LABEL
-	int_timer                        00A7            LABEL
-	le_teclado                       00B6            LABEL
-	tecla_s                          00CD            LABEL
-	tecla_a                          00D9            LABEL
-	tecla_d                          00E5            LABEL
-	fim_teclado                      00F1            LABEL
-	Main                             00F4            LABEL
-	Cycle                            013E            LABEL
-	Halt                             014B            LABEL
-	funcao                           014C            LABEL
-	interrupcao                      0153            LABEL
+	Printlinha                       000E            LABEL
+	printflooplinha                  0011            LABEL
+	printfEndLooplinha               001B            LABEL
+	Printwall                        0021            LABEL
+	printfloopwall                   0024            LABEL
+	printfEndLoopwall                002C            LABEL
+	spawn_snake                      0032            LABEL
+	printfsnake                      003A            LABEL
+	printfEndsnake                   0049            LABEL
+	mover                            0051            LABEL
+	mov_cima                         0073            LABEL
+	mov_baixo                        0079            LABEL
+	mov_esquerda                     007F            LABEL
+	mov_direita                      0085            LABEL
+	desenha_cabeca                   0089            LABEL
+	mover_looping                    0090            LABEL
+	mover_Endlooping                 009C            LABEL
+	int_timer                        00A3            LABEL
+	le_teclado                       00B2            LABEL
+	tecla_s                          00C9            LABEL
+	tecla_a                          00D5            LABEL
+	tecla_d                          00E1            LABEL
+	fim_teclado                      00ED            LABEL
+	Main                             00F0            LABEL
+	Cycle                            013A            LABEL
+	Halt                             0147            LABEL
+	funcao                           0148            LABEL
+	interrupcao                      014F            LABEL

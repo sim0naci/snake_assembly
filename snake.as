@@ -18,14 +18,18 @@ ESPACO                  EQU     ' '
 PAREDE                  EQU     '#'
 TIMER_COUNT             EQU     FFF6h
 TIMER_CONTROL           EQU     FFF7h
-INT_MASK                EQU     FFFAh
-INT_MASK_VAL            EQU     8000h
+INT_MASK                EQU     FFFAh   ;porto de interrupções
+INT_MASK_VAL            EQU     8000h   ;valor para ativar interrupções vondas do temporizador
 VELOCIDADE              EQU     4d
 
-DIRECAO_CIMA            EQU      0d   ;preciso substituir todas essas constantes no codigo    
-DIRECAO_BAIXO           EQU      1d 
+DIRECAO_CIMA            EQU     0d
+DIRECAO_BAIXO           EQU     1d 
 DIRECAO_ESQUERDA        EQU     2d       
 DIRECAO_DIREITA         EQU     3d
+
+LINHA_SPAWN_CABECA      EQU     12d
+LINHA_SPAWN_CAUDA       EQU     15d
+COLUNA_SPAWN            EQU     40d
 
 TECLA_PARA_CIMA         EQU     'w'
 TECLA_PARA_BAIXO        EQU     's'
@@ -36,6 +40,11 @@ TAMANHO_INICIAL_SNAKE   EQU     3d
 
 LINHA                   EQU     0100h
 COLUNA                  EQU     0001h
+
+PRIMEIRA_LINHA_DO_MAPA  EQU     3d
+ULTIMA_LINHA_DO_MAPA    EQU     23d
+PRIMEIRA_COLUNA_DO_MAPA EQU     0d
+ULTIMA_COLUNA_DO_MAPA   EQU     79d
 
 
 ;TIMER_UNIT
@@ -76,7 +85,6 @@ JMP     Main
 ;------------------------------------------------------------------------------
 print:  PUSH R1 
         PUSH R2
-        PUSH R3
 
                 SHL     R1, ROW_SHIFT
                 OR      R1, M[column_index]
@@ -84,8 +92,6 @@ print:  PUSH R1
 
                 MOV     M[IO_WRITE], R2
 
-
-        POP R3
         POP R2
         POP R1
         RET
@@ -93,10 +99,9 @@ print:  PUSH R1
 ;------------------------------------------------------------------------------
 ; Mapa(Celling and Floor)
 ;------------------------------------------------------------------------------
-Printlinha:     PUSH R1         ;recebe valor da primeira coluna 
+Printlinha:     PUSH R1         ;recebe a linha do mapa
                 PUSH R2         ;recebe endereço string
-                PUSH R3         ;recebe o valor da ultima coluna
-                PUSH R4
+                PUSH R3         ;recebe o valor da ultima coluna da linha que será printada
 
 
 printflooplinha:CMP     M[column_index], R3
@@ -108,7 +113,6 @@ printflooplinha:CMP     M[column_index], R3
                 JMP     printflooplinha
 
 printfEndLooplinha:   MOV M[column_index], R0  
-                POP R4
                 POP R3
                 POP R2
                 POP R1
@@ -117,16 +121,16 @@ printfEndLooplinha:   MOV M[column_index], R0
 ;------------------------------------------------------------------------------
 ; Mapa(Walls)
 ;------------------------------------------------------------------------------
-Printwall:      PUSH R1                         ;recebe valor linha  
+Printwall:      PUSH R1                         ;recebe a linha inicial 
                 PUSH R2                         ;recebe endereço string
-                PUSH R3
+                PUSH R3                         ;recebe a linha final
 
         
 printfloopwall: CMP     R1, R3
                 JMP.Z   printfEndLoopwall       ;quando o numero de colunas/linhas atual(R1) for igual a R5, sai do looping
 
                 CALL print
-                INC     R1                      ;incrementando a coluna
+                INC     R1                      ;incrementando a linha
                 JMP     printfloopwall
 
 printfEndLoopwall:MOV     M[column_index], R0     ;zera a variavel column_index
@@ -140,10 +144,10 @@ printfEndLoopwall:MOV     M[column_index], R0     ;zera a variavel column_index
 ;------------------------------------------------------------------------------
 ; Snake Spawn
 ;------------------------------------------------------------------------------
-spawn_snake:    PUSH R1 
-                PUSH R2
-                PUSH R3
-                PUSH R4
+spawn_snake:    PUSH R1 ;linha da cabeça
+                PUSH R2 ;string = "#"
+                PUSH R3 ;linha da cauda
+                PUSH R4 ;coluna de spawn
                 PUSH R5
 
                 MOV     M[print_text], R2
@@ -193,10 +197,6 @@ mover:          PUSH R1
 
 
                 MOV     R1,M[corpo_snake]
-                ;cima = 0
-                ;baixo = 1
-                ;esquerda = 2
-                ;direita = 3
                 CMP     R3, DIRECAO_CIMA
                 JMP.Z   mov_cima
 
@@ -279,30 +279,30 @@ le_teclado:     PUSH R1
 
                 CMP R1, TECLA_PARA_CIMA
                 JMP.NZ tecla_s
-                CMP R2, 1d
+                CMP R2, DIRECAO_BAIXO
                 JMP.Z fim_teclado
-                MOV R2, 0d
+                MOV R2, DIRECAO_CIMA
                 MOV M[direcao], R2
 
                 tecla_s: CMP R1, TECLA_PARA_BAIXO
                 JMP.NZ tecla_a
-                CMP R2, 0d
+                CMP R2, DIRECAO_CIMA
                 JMP.Z fim_teclado
-                MOV R2, 1d
+                MOV R2, DIRECAO_BAIXO
                 MOV M[direcao], R2
 
                 tecla_a: CMP R1, TECLA_PARA_ESQUERDA
                 JMP.NZ tecla_d
-                CMP R2, 3d
+                CMP R2, DIRECAO_DIREITA
                 JMP.Z fim_teclado
-                MOV R2, 2d
+                MOV R2, DIRECAO_ESQUERDA
                 MOV M[direcao], R2
 
                 tecla_d: CMP R1, TECLA_PARA_DIREITA
                 JMP.NZ fim_teclado
-                CMP R2, 2d 
+                CMP R2, DIRECAO_ESQUERDA
                 JMP.Z fim_teclado
-                MOV R2, 3d
+                MOV R2, DIRECAO_DIREITA
                 MOV M[direcao], R2
 
 
@@ -311,11 +311,11 @@ fim_teclado:    POP R2
                 RET
 
 
-Main:	        ENI
+Main:	        ENI                     ;inicialização básica
 		MOV	R1, INITIAL_SP
-		MOV	SP, R1		 	; We need to initialize the stack
-		MOV	R1, CURSOR_INIT		; We need to initialize the cursor 
-		MOV	M[ CURSOR ], R1		; with value CURSOR_INIT
+		MOV	SP, R1
+		MOV	R1, CURSOR_INIT	
+		MOV	M[ CURSOR ], R1
 
                 ; Inicializa variáveis globais
                 MOV     M[print_text], R0
@@ -327,36 +327,37 @@ Main:	        ENI
                 MOV     M[tick], R0
 
 
-                ;--- teto ---
-                MOV     R1, 0d                  ;primeira linha da tela
+                ;--- teto -- printa "#" de (3,0) até (3,80)
+                MOV     R1, PRIMEIRA_LINHA_DO_MAPA                  
                 MOV     R2, PAREDE
-                MOV     R3, 80d                 ;ultima coluna da tela
+                MOV     R3, ULTIMA_COLUNA_DO_MAPA ;a função printlinha para antes de printar a ultima coluna                
                 CALL Printlinha
 
-                ;--- piso ---
-                MOV R1, 23d                     ;ultima linha da tela
-                CALL Printlinha
+                ;--- piso --- printa "#" de (23,0) até (23,80)
+                MOV R1, ULTIMA_LINHA_DO_MAPA
+                CALL Printlinha                   ;a função printlinha para antes de printar a ultima coluna
 
                 ;--- parede esquerda ---
-                MOV R1, 1d                      ;segunda linha da tela(ja existe o teto)
-                MOV R3, 23d                     ;ultima linha da tela
-                MOV M[column_index], R0
+                MOV R1, PRIMEIRA_LINHA_DO_MAPA                  
+                MOV R3, ULTIMA_LINHA_DO_MAPA   ;a função printwal para antes de printar a ultima linha               
+                MOV M[column_index], R0        ;coluna que printwall vai usar
                 CALL Printwall
 
                 ;--- parede direita ---
-                MOV R1, 1d                      ;segunda linha da tela
-                MOV R4, 79d                     ;ultima coluna da tela
-                MOV M[column_index], R4         ;passando a coluna para column_index para que a funcao ja comece nessa coluna
-                MOV R3, 23d                     ;ultima linha da tela
+                MOV R1, PRIMEIRA_LINHA_DO_MAPA
+                MOV R3, ULTIMA_LINHA_DO_MAPA   ;a função printwal para antes de printar a ultima linha
+                MOV R4, ULTIMA_COLUNA_DO_MAPA
+                MOV M[column_index], R4        ;coluna que printwall vai usar
                 CALL Printwall
 
                 ;-- spawn da snake ---
-                MOV R1, 12d                     ;linha do primeiro caracter da snake
-                MOV R4, 40d                     ;coluna que a cobra vai spawnar
+                MOV R1, LINHA_SPAWN_CABECA
+                MOV R4, COLUNA_SPAWN 
                 MOV M[column_index], R4
-                MOV R3, 15d                     ;linha do ultimo caracter da snake
+                MOV R3, LINHA_SPAWN_CAUDA
                 CALL spawn_snake
 
+                ;ativando as interrupções vindas do temporizador
                 MOV R1, INT_MASK_VAL
                 MOV M[INT_MASK], R1
 
