@@ -16,6 +16,7 @@ ROW_SHIFT	        EQU	8d
 COLUMN_SHIFT	        EQU	8d
 ESPACO                  EQU     ' '
 PAREDE                  EQU     '#'
+MACA                    EQU     '*'
 TIMER_COUNT             EQU     FFF6h
 TIMER_CONTROL           EQU     FFF7h
 INT_MASK                EQU     FFFAh   ;porto de interrupções
@@ -46,6 +47,8 @@ ULTIMA_LINHA_DO_MAPA    EQU     23d
 PRIMEIRA_COLUNA_DO_MAPA EQU     0d
 ULTIMA_COLUNA_DO_MAPA   EQU     79d
 
+MASCARA_XOR             EQU     B400h   ;bits de alimentação
+
 
 ;TIMER_UNIT
 
@@ -64,6 +67,8 @@ corpo_snake     TAB     100d    ;tabela com as posições dos gomos da snake
 tamanho_snake   WORD    3d      ;tamanho inicial da snake
 direcao         WORD    0d      ;direção inicial da snake
 tick            WORD    0d
+posicao_maca    WORD    0d
+seed            WORD    12345d
 
 ;------------------------------------------------------------------------------
 ; ZONA III: definicao de tabela de interrupções
@@ -309,6 +314,25 @@ le_teclado:     PUSH R1
 fim_teclado:    POP R2
                 POP R1
                 RET
+
+
+
+
+;------------------------------------------------------------------------------
+;Gerar aleatório (Galois LFSR) https://en.wikipedia.org/wiki/Linear-feedback_shift_register#Galois_LFSRs
+;------------------------------------------------------------------------------
+aleatorio:      PUSH R1 
+
+                MOV     R1, M[seed]
+                SHR     R1, 1
+                JMP.NC  fim_aleatorio
+                XOR     R1, MASCARA_XOR       
+
+                fim_aleatorio:  MOV     M[seed], R1
+                POP R1
+                RET
+
+
 
 
 Main:	        ENI                     ;inicialização básica

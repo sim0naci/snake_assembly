@@ -17,6 +17,7 @@
 	COLUMN_SHIFT                     0008         CONSTANT
 	ESPACO                           0020         CONSTANT
 	PAREDE                           0023         CONSTANT
+	MACA                             002A         CONSTANT
 	TIMER_COUNT                      FFF6         CONSTANT
 	TIMER_CONTROL                    FFF7         CONSTANT
 	INT_MASK                         FFFA         CONSTANT
@@ -40,6 +41,7 @@
 	ULTIMA_LINHA_DO_MAPA             0017         CONSTANT
 	PRIMEIRA_COLUNA_DO_MAPA          0000         CONSTANT
 	ULTIMA_COLUNA_DO_MAPA            004F         CONSTANT
+	MASCARA_XOR                      B400         CONSTANT
 	print_text                       8000         VARIABLE
 	text_index                       8001         VARIABLE
 	column_index                     8002         VARIABLE
@@ -47,6 +49,8 @@
 	tamanho_snake                    8067         VARIABLE
 	direcao                          8068         VARIABLE
 	tick                             8069         VARIABLE
+	posicao_maca                     806A         VARIABLE
+	seed                             806B         VARIABLE
 	INT15                            FE0F         VARIABLE
 	print                            0002            LABEL
 	Printlinha                       000E            LABEL
@@ -72,8 +76,10 @@
 	tecla_a                          00D5            LABEL
 	tecla_d                          00E1            LABEL
 	fim_teclado                      00ED            LABEL
-	Main                             00F0            LABEL
-	Cycle                            013A            LABEL
-	Halt                             0147            LABEL
-	funcao                           0148            LABEL
-	interrupcao                      014F            LABEL
+	aleatorio                        00F0            LABEL
+	fim_aleatorio                    00F8            LABEL
+	Main                             00FC            LABEL
+	Cycle                            0146            LABEL
+	Halt                             0153            LABEL
+	funcao                           0154            LABEL
+	interrupcao                      015B            LABEL
