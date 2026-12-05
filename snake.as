@@ -2,35 +2,40 @@
 ; ZONA I: Definicao de constantes
 ;         Pseudo-instrucao : EQU
 ;------------------------------------------------------------------------------
-CR              EQU     0Ah
-FIM_TEXTO       EQU     '@'
-IO_READ         EQU     FFFFh
-IO_WRITE        EQU     FFFEh
-IO_STATUS       EQU     FFFDh
-INITIAL_SP      EQU     FDFFh
-CURSOR		EQU     FFFCh
-CURSOR_INIT	EQU	FFFFh
-ROW_POSITION	EQU	0d
-COL_POSITION	EQU	0d
-ROW_SHIFT	EQU	8d
-COLUMN_SHIFT	EQU	8d
-ESPACO          EQU     ' '
-PAREDE          EQU     '#'
-TIMER_COUNT     EQU     FFF6h
-TIMER_CONTROL   EQU     FFF7h
-INT_MASK        EQU     FFFAh
-INT_MASK_VAL    EQU     8000h
-VELOCIDADE      EQU     2d
+CR                      EQU     0Ah
+FIM_TEXTO               EQU     '@'
+IO_READ                 EQU     FFFFh
+IO_WRITE                EQU     FFFEh
+IO_STATUS               EQU     FFFDh
+INITIAL_SP              EQU     FDFFh
+CURSOR		        EQU     FFFCh
+CURSOR_INIT	        EQU	FFFFh
+ROW_POSITION	        EQU	0d
+COL_POSITION	        EQU	0d
+ROW_SHIFT	        EQU	8d
+COLUMN_SHIFT	        EQU	8d
+ESPACO                  EQU     ' '
+PAREDE                  EQU     '#'
+TIMER_COUNT             EQU     FFF6h
+TIMER_CONTROL           EQU     FFF7h
+INT_MASK                EQU     FFFAh
+INT_MASK_VAL            EQU     8000h
+VELOCIDADE              EQU     4d
 
-DIRECAO_CIMA   EQU      0d   ;preciso substituir todas essas constantes no codigo    
-DIRECAO_BAIXO  EQU      1d 
-DIRECAO_ESQUERDA EQU    2d       
-DIRECAO_DIREITA  EQU    3d
+DIRECAO_CIMA            EQU      0d   ;preciso substituir todas essas constantes no codigo    
+DIRECAO_BAIXO           EQU      1d 
+DIRECAO_ESQUERDA        EQU     2d       
+DIRECAO_DIREITA         EQU     3d
 
-TECLA_PARA_CIMA  EQU     'w'
-TECLA_PARA_BAIXO EQU     's'
-TECLA_PARA_ESQUERDA EQU  'a'
-TECLA_PARA_DIREITA EQU   'd'
+TECLA_PARA_CIMA         EQU     'w'
+TECLA_PARA_BAIXO        EQU     's'
+TECLA_PARA_ESQUERDA     EQU     'a'
+TECLA_PARA_DIREITA      EQU     'd'
+
+TAMANHO_INICIAL_SNAKE   EQU     3d
+
+LINHA                   EQU     0100h
+COLUNA                  EQU     0001h
 
 
 ;TIMER_UNIT
@@ -116,7 +121,6 @@ Printwall:      PUSH R1                         ;recebe valor linha
                 PUSH R2                         ;recebe endereço string
                 PUSH R3
 
-
         
 printfloopwall: CMP     R1, R3
                 JMP.Z   printfEndLoopwall       ;quando o numero de colunas/linhas atual(R1) for igual a R5, sai do looping
@@ -125,7 +129,7 @@ printfloopwall: CMP     R1, R3
                 INC     R1                      ;incrementando a coluna
                 JMP     printfloopwall
 
-printfEndLoopwall:      MOV     M[column_index], R0     ;zera a variavel column_index
+printfEndLoopwall:MOV     M[column_index], R0     ;zera a variavel column_index
 
                 POP R3
                 POP R2
@@ -159,65 +163,65 @@ printfsnake:    CMP     R1, R3
                 INC     R1
                 JMP     printfsnake
 
-printfEndsnake:  MOV     M[text_index], R0
+printfEndsnake: MOV     M[text_index], R0
 
-        POP     R5
-        POP     R4
-        POP     R3
-        POP     R2
-        POP     R1
-        RET
+                POP     R5
+                POP     R4
+                POP     R3
+                POP     R2
+                POP     R1
+                RET
         
 ;------------------------------------------------------------------------------
 ; Movimento da snake
 ;------------------------------------------------------------------------------
-mover:  PUSH R1 
-        PUSH R2
-        PUSH R3
-        PUSH R4
+mover:          PUSH R1 
+                PUSH R2
+                PUSH R3
+                PUSH R4
 
-        MOV     R2, M[tamanho_snake]
-        SUB     R2, 1
+                MOV     R2, M[tamanho_snake]
+                SUB     R2, 1
 
-        MOV     R3, M[direcao]
-
-
-        MOV     R1, M[R2 + corpo_snake]         ;calda da snake
-        MOV     M[CURSOR], R1
-        MOV     R2, ESPACO
-        MOV     M[IO_WRITE], R2
+                MOV     R3, M[direcao]
 
 
-        MOV     R1,M[corpo_snake]
-        ;cima = 0
-        ;baixo = 1
-        ;esquerda = 2
-        ;direita = 3
-        CMP     R3, R0
-        JMP.Z   mov_cima
+                MOV     R1, M[R2 + corpo_snake]         ;calda da snake
+                MOV     M[CURSOR], R1
+                MOV     R2, ESPACO
+                MOV     M[IO_WRITE], R2
 
-        CMP     R3, 1
-        JMP.Z   mov_baixo
 
-        CMP     R3, 2
-        JMP.Z   mov_esquerda
+                MOV     R1,M[corpo_snake]
+                ;cima = 0
+                ;baixo = 1
+                ;esquerda = 2
+                ;direita = 3
+                CMP     R3, DIRECAO_CIMA
+                JMP.Z   mov_cima
 
-        JMP     mov_direita
+                CMP     R3, DIRECAO_BAIXO
+                JMP.Z   mov_baixo
 
-mov_cima:SUB     R1, 0100h                               ;linha logo acima da cabeca
-        MOV     M[CURSOR], R1
-        JMP     desenha_cabeca
+                CMP     R3, DIRECAO_ESQUERDA
+                JMP.Z   mov_esquerda
 
-mov_baixo:ADD     R1, 0100h
-        MOV     M[CURSOR], R1
-        JMP desenha_cabeca
+                JMP     mov_direita
 
-mov_esquerda:SUB     R1, 0001h     
-        MOV     M[CURSOR], R1
-        JMP desenha_cabeca
+mov_cima:       SUB     R1, LINHA                               ;linha logo acima da cabeca
+                MOV     M[CURSOR], R1
+                JMP     desenha_cabeca
 
-mov_direita:ADD     R1, 0001h     
-        MOV     M[CURSOR], R1
+mov_baixo:      ADD     R1, LINHA
+                MOV     M[CURSOR], R1
+                JMP desenha_cabeca
+
+mov_esquerda:   SUB     R1, COLUNA     
+                MOV     M[CURSOR], R1
+                JMP desenha_cabeca
+
+mov_direita:    ADD     R1, COLUNA     
+                MOV     M[CURSOR], R1
 
 
 desenha_cabeca: MOV     R2, PAREDE
@@ -227,20 +231,20 @@ desenha_cabeca: MOV     R2, PAREDE
                 DEC     R2
 
 mover_looping:  CMP R2, R0                              ;passa todos os gomos da snake uma casa para trás
-        JMP.Z   mover_Endlooping                        ;liberando lugar para a nova posição da cabeça
-        MOV     R3, R2
-        DEC     R3
-        MOV     R4, M[R3 + corpo_snake]
-        MOV     M[R2 + corpo_snake], R4
-        DEC     R2
-        JMP     mover_looping
+                JMP.Z   mover_Endlooping                        ;liberando lugar para a nova posição da cabeça
+                MOV     R3, R2
+                DEC     R3
+                MOV     R4, M[R3 + corpo_snake]
+                MOV     M[R2 + corpo_snake], R4
+                DEC     R2
+                JMP     mover_looping
 
 mover_Endlooping:MOV    M[corpo_snake], R1
-        POP R4
-        POP R3
-        POP R2
-        POP R1
-        RET
+                POP R4
+                POP R3
+                POP R2
+                POP R1
+                RET
 
 
 ;------------------------------------------------------------------------------
@@ -256,8 +260,6 @@ int_timer:      PUSH R1
 
                 MOV R1, 1
                 MOV M[TIMER_CONTROL], R1
-
-
 
                 POP R1
                 RTI
@@ -275,28 +277,28 @@ le_teclado:     PUSH R1
                 MOV R1, M[IO_READ]
                 MOV R2, M[direcao]
 
-                CMP R1, 'w'
+                CMP R1, TECLA_PARA_CIMA
                 JMP.NZ tecla_s
                 CMP R2, 1d
                 JMP.Z fim_teclado
                 MOV R2, 0d
                 MOV M[direcao], R2
 
-                tecla_s: CMP R1, 's'
+                tecla_s: CMP R1, TECLA_PARA_BAIXO
                 JMP.NZ tecla_a
                 CMP R2, 0d
                 JMP.Z fim_teclado
                 MOV R2, 1d
                 MOV M[direcao], R2
 
-                tecla_a: CMP R1, 'a'
+                tecla_a: CMP R1, TECLA_PARA_ESQUERDA
                 JMP.NZ tecla_d
                 CMP R2, 3d
                 JMP.Z fim_teclado
                 MOV R2, 2d
                 MOV M[direcao], R2
 
-                tecla_d: CMP R1, 'd'
+                tecla_d: CMP R1, TECLA_PARA_DIREITA
                 JMP.NZ fim_teclado
                 CMP R2, 2d 
                 JMP.Z fim_teclado
@@ -320,7 +322,7 @@ Main:	        ENI
                 MOV     M[text_index], R0
                 MOV     M[column_index], R0   
                 MOV     M[direcao], R0
-                MOV     R1, 3
+                MOV     R1, TAMANHO_INICIAL_SNAKE
                 MOV     M[tamanho_snake],R1
                 MOV     M[tick], R0
 
@@ -366,13 +368,13 @@ Main:	        ENI
                 
                 
 
-Cycle:  CALL le_teclado
-	MOV R1, M[tick]
-        CMP R1, R0
-        JMP.Z Cycle
-        MOV M[tick], R0
-        CALL mover
-        JMP Cycle
+Cycle:          CALL le_teclado
+	        MOV R1, M[tick]
+                CMP R1, R0
+                JMP.Z Cycle
+                MOV M[tick], R0
+                CALL mover
+                JMP Cycle
 
 Halt:           BR		Halt
 

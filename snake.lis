@@ -21,7 +21,18 @@
 	TIMER_CONTROL                    FFF7         CONSTANT
 	INT_MASK                         FFFA         CONSTANT
 	INT_MASK_VAL                     8000         CONSTANT
-	VELOCIDADE                       0005         CONSTANT
+	VELOCIDADE                       0004         CONSTANT
+	DIRECAO_CIMA                     0000         CONSTANT
+	DIRECAO_BAIXO                    0001         CONSTANT
+	DIRECAO_ESQUERDA                 0002         CONSTANT
+	DIRECAO_DIREITA                  0003         CONSTANT
+	TECLA_PARA_CIMA                  0077         CONSTANT
+	TECLA_PARA_BAIXO                 0073         CONSTANT
+	TECLA_PARA_ESQUERDA              0061         CONSTANT
+	TECLA_PARA_DIREITA               0064         CONSTANT
+	TAMANHO_INICIAL_SNAKE            0003         CONSTANT
+	LINHA                            0100         CONSTANT
+	COLUNA                           0001         CONSTANT
 	print_text                       8000         VARIABLE
 	text_index                       8001         VARIABLE
 	column_index                     8002         VARIABLE
@@ -41,21 +52,21 @@
 	printfsnake                      003E            LABEL
 	printfEndsnake                   004D            LABEL
 	mover                            0055            LABEL
-	mov_cima                         0076            LABEL
-	mov_baixo                        007C            LABEL
-	mov_esquerda                     0082            LABEL
-	mov_direita                      0088            LABEL
-	desenha_cabeca                   008C            LABEL
-	mover_looping                    0093            LABEL
-	mover_Endlooping                 009F            LABEL
-	int_timer                        00A6            LABEL
-	le_teclado                       00B5            LABEL
-	tecla_s                          00CC            LABEL
-	tecla_a                          00D8            LABEL
-	tecla_d                          00E4            LABEL
-	fim_teclado                      00F0            LABEL
-	Main                             00F3            LABEL
-	Cycle                            013D            LABEL
-	Halt                             014A            LABEL
-	funcao                           014B            LABEL
-	interrupcao                      0152            LABEL
+	mov_cima                         0077            LABEL
+	mov_baixo                        007D            LABEL
+	mov_esquerda                     0083            LABEL
+	mov_direita                      0089            LABEL
+	desenha_cabeca                   008D            LABEL
+	mover_looping                    0094            LABEL
+	mover_Endlooping                 00A0            LABEL
+	int_timer                        00A7            LABEL
+	le_teclado                       00B6            LABEL
+	tecla_s                          00CD            LABEL
+	tecla_a                          00D9            LABEL
+	tecla_d                          00E5            LABEL
+	fim_teclado                      00F1            LABEL
+	Main                             00F4            LABEL
+	Cycle                            013E            LABEL
+	Halt                             014B            LABEL
+	funcao                           014C            LABEL
+	interrupcao                      0153            LABEL

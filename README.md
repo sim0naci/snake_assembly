@@ -62,7 +62,7 @@ No simulador:
 - [x] **Controles:** leitura de teclado (`FFFDh` / `FFFFh`) ou botões para alterar `direcao` (bloqueando inversão direta de 180°)
 - [ ] **Colisões e Game Over:** verificar batida nas paredes e no próprio corpo
 - [ ] **Comida e crescimento:** geração pseudo-aleatória de comida e incremento de `tamanho_snake`
-- [ ] **Pontuação (extra):** exibição no Display de 7 segmentos (`FFF0h`–`FFF3h`) ou LCD (`FFF4h`–`FFF5h`)
+- [ ] **Pontuação :** exibição no Display de 7 segmentos (`FFF0h`–`FFF3h`) ou LCD (`FFF4h`–`FFF5h`)
 
 ---
 
