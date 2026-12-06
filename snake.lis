@@ -22,7 +22,7 @@
 	TIMER_CONTROL                    FFF7         CONSTANT
 	INT_MASK                         FFFA         CONSTANT
 	INT_MASK_VAL                     8000         CONSTANT
-	VELOCIDADE                       0004         CONSTANT
+	VELOCIDADE                       0002         CONSTANT
 	DIRECAO_CIMA                     0000         CONSTANT
 	DIRECAO_BAIXO                    0001         CONSTANT
 	DIRECAO_ESQUERDA                 0002         CONSTANT
@@ -42,6 +42,10 @@
 	PRIMEIRA_COLUNA_DO_MAPA          0000         CONSTANT
 	ULTIMA_COLUNA_DO_MAPA            004F         CONSTANT
 	MASCARA_XOR                      B400         CONSTANT
+	QTD_POSICOES                     05CA         CONSTANT
+	QTD_COLUNAS                      004E         CONSTANT
+	QTD_LINHAS                       0013         CONSTANT
+	TAMANHO_MAXIMO_SNAKE             0064         CONSTANT
 	print_text                       8000         VARIABLE
 	text_index                       8001         VARIABLE
 	column_index                     8002         VARIABLE
@@ -63,23 +67,28 @@
 	printfsnake                      003A            LABEL
 	printfEndsnake                   0049            LABEL
 	mover                            0051            LABEL
-	mov_cima                         0073            LABEL
-	mov_baixo                        0079            LABEL
-	mov_esquerda                     007F            LABEL
-	mov_direita                      0085            LABEL
-	desenha_cabeca                   0089            LABEL
-	mover_looping                    0090            LABEL
-	mover_Endlooping                 009C            LABEL
-	int_timer                        00A3            LABEL
-	le_teclado                       00B2            LABEL
-	tecla_s                          00C9            LABEL
-	tecla_a                          00D5            LABEL
-	tecla_d                          00E1            LABEL
-	fim_teclado                      00ED            LABEL
-	aleatorio                        00F0            LABEL
-	fim_aleatorio                    00F8            LABEL
-	Main                             00FC            LABEL
-	Cycle                            0146            LABEL
-	Halt                             0153            LABEL
-	funcao                           0154            LABEL
-	interrupcao                      015B            LABEL
+	mov_cima                         006B            LABEL
+	mov_baixo                        0071            LABEL
+	mov_esquerda                     0077            LABEL
+	mov_direita                      007D            LABEL
+	desenha_cabeca                   0081            LABEL
+	comeu_maca                       0098            LABEL
+	mover_looping                    00A6            LABEL
+	mover_Endlooping                 00B2            LABEL
+	int_timer                        00B9            LABEL
+	le_teclado                       00C8            LABEL
+	tecla_s                          00DF            LABEL
+	tecla_a                          00EB            LABEL
+	tecla_d                          00F7            LABEL
+	fim_teclado                      0103            LABEL
+	aleatorio                        0106            LABEL
+	fim_aleatorio                    010D            LABEL
+	spawn_maca                       0110            LABEL
+	nova_posicao                     0113            LABEL
+	verifica_maca                    0122            LABEL
+	desenha_maca                     012D            LABEL
+	Main                             0139            LABEL
+	Cycle                            0185            LABEL
+	Halt                             0192            LABEL
+	funcao                           0193            LABEL
+	interrupcao                      019A            LABEL

@@ -21,7 +21,7 @@ TIMER_COUNT             EQU     FFF6h
 TIMER_CONTROL           EQU     FFF7h
 INT_MASK                EQU     FFFAh   ;porto de interrupções
 INT_MASK_VAL            EQU     8000h   ;valor para ativar interrupções vondas do temporizador
-VELOCIDADE              EQU     4d
+VELOCIDADE              EQU     2d
 
 DIRECAO_CIMA            EQU     0d
 DIRECAO_BAIXO           EQU     1d 
@@ -48,9 +48,12 @@ PRIMEIRA_COLUNA_DO_MAPA EQU     0d
 ULTIMA_COLUNA_DO_MAPA   EQU     79d
 
 MASCARA_XOR             EQU     B400h   ;bits de alimentação
+QTD_POSICOES            EQU     1482d   ;19 linhas X 78 colunas
+QTD_COLUNAS             EQU     78d
+QTD_LINHAS              EQU     19d
+TAMANHO_MAXIMO_SNAKE    EQU     100d
 
 
-;TIMER_UNIT
 
 ;------------------------------------------------------------------------------
 ; ZONA II: definicao de variaveis
@@ -63,7 +66,7 @@ ORIG 8000h
 print_text      WORD    0h      ;recebe endereço da string para ser impressa em pritnf
 text_index      WORD    0d
 column_index    WORD    0d
-corpo_snake     TAB     100d    ;tabela com as posições dos gomos da snake
+corpo_snake     TAB     TAMANHO_MAXIMO_SNAKE    ;tabela com as posições dos gomos da snake
 tamanho_snake   WORD    3d      ;tamanho inicial da snake
 direcao         WORD    0d      ;direção inicial da snake
 tick            WORD    0d
@@ -88,8 +91,8 @@ JMP     Main
 ;------------------------------------------------------------------------------
 ;função para printar caracteres
 ;------------------------------------------------------------------------------
-print:  PUSH R1 
-        PUSH R2
+print:          PUSH R1 
+                PUSH R2
 
                 SHL     R1, ROW_SHIFT
                 OR      R1, M[column_index]
@@ -97,9 +100,9 @@ print:  PUSH R1
 
                 MOV     M[IO_WRITE], R2
 
-        POP R2
-        POP R1
-        RET
+                POP R2
+                POP R1
+                RET
 
 ;------------------------------------------------------------------------------
 ; Mapa(Celling and Floor)
@@ -195,12 +198,6 @@ mover:          PUSH R1
                 MOV     R3, M[direcao]
 
 
-                MOV     R1, M[R2 + corpo_snake]         ;calda da snake
-                MOV     M[CURSOR], R1
-                MOV     R2, ESPACO
-                MOV     M[IO_WRITE], R2
-
-
                 MOV     R1,M[corpo_snake]
                 CMP     R3, DIRECAO_CIMA
                 JMP.Z   mov_cima
@@ -213,7 +210,7 @@ mover:          PUSH R1
 
                 JMP     mov_direita
 
-mov_cima:       SUB     R1, LINHA                               ;linha logo acima da cabeca
+mov_cima:       SUB     R1, LINHA           ;linha logo acima da cabeca
                 MOV     M[CURSOR], R1
                 JMP     desenha_cabeca
 
@@ -229,14 +226,36 @@ mov_direita:    ADD     R1, COLUNA
                 MOV     M[CURSOR], R1
 
 
-desenha_cabeca: MOV     R2, PAREDE
+desenha_cabeca: CMP     R1, M[posicao_maca]     ;checando se a nova posição é a maçã
+                JMP.Z   comeu_maca
+
+                ;se não comeu, eu posso apagar um na calda, para adicionar um à frente
+                MOV     R4, M[R2 + corpo_snake]  ;calda da snake
+                MOV     M[CURSOR], R4
+                MOV     R2, ESPACO
+                MOV     M[IO_WRITE], R2
+
+                MOV     M[CURSOR], R1
+                MOV     R2, PAREDE
                 MOV     M[IO_WRITE], R2
 
                 MOV     R2, M[tamanho_snake]
                 DEC     R2
+                JMP     mover_looping
 
-mover_looping:  CMP R2, R0                              ;passa todos os gomos da snake uma casa para trás
-                JMP.Z   mover_Endlooping                        ;liberando lugar para a nova posição da cabeça
+comeu_maca:     MOV     R2, M[tamanho_snake]
+                CMP     R2, TAMANHO_MAXIMO_SNAKE
+                ;JMP.Z   ganhou
+                MOV     R1, M[posicao_maca]
+                MOV     M[R2 + corpo_snake], R1
+
+                INC     R2
+                MOV     M[tamanho_snake], R2
+                CALL spawn_maca
+                DEC     R2
+
+mover_looping:  CMP R2, R0  ;passa todos os gomos da snake uma casa para trás
+                JMP.Z   mover_Endlooping ;liberando lugar para a nova posição da cabeça
                 MOV     R3, R2
                 DEC     R3
                 MOV     R4, M[R3 + corpo_snake]
@@ -321,18 +340,63 @@ fim_teclado:    POP R2
 ;------------------------------------------------------------------------------
 ;Gerar aleatório (Galois LFSR) https://en.wikipedia.org/wiki/Linear-feedback_shift_register#Galois_LFSRs
 ;------------------------------------------------------------------------------
-aleatorio:      PUSH R1 
-
-                MOV     R1, M[seed]
+aleatorio:      MOV     R1, M[seed]
                 SHR     R1, 1
                 JMP.NC  fim_aleatorio
                 XOR     R1, MASCARA_XOR       
 
-                fim_aleatorio:  MOV     M[seed], R1
-                POP R1
+fim_aleatorio:  MOV     M[seed], R1
                 RET
 
 
+;------------------------------------------------------------------------------
+; Spawn Maçã
+;------------------------------------------------------------------------------
+spawn_maca:     PUSH R1 
+                PUSH R2
+                PUSH R3
+
+nova_posicao:   CALL    aleatorio       ;R1 fica com o numero aleatório
+
+                ;limitando o numero aleatorio [0,1841]
+                MOV     R2, QTD_POSICOES
+                DIV     R1,R2
+
+                ;calculando a coordenada da maca
+                MOV     R1, R2
+                MOV     R2, QTD_COLUNAS
+                DIV     R1, R2
+
+                ADD     R1, 4d          ;a primeira linha possivel é 4
+                INC     R2              ;a primeira coluna valida é a 1
+
+                ;montando a coordenada em R1
+                SHL     R1, ROW_SHIFT
+                OR      R1, R2
+
+                ;verificação para ver se existe um gomo da snake nessa posicao
+                MOV     R3, R0
+
+                verifica_maca:  CMP     R3, M[tamanho_snake]
+                                JMP.Z   desenha_maca
+
+                                CMP     R1, M[R3 + corpo_snake]
+                                JMP.Z   nova_posicao
+
+                                INC R3
+                                JMP verifica_maca
+
+                
+                ;salva a coordenada e desenha a maca
+                desenha_maca:   MOV     M[posicao_maca], R1
+                                MOV     M[CURSOR], R1
+                                MOV     R2, MACA
+                                MOV     M[IO_WRITE], R2
+
+                                POP R3
+                                POP R2
+                                POP R1
+                                RET
 
 
 Main:	        ENI                     ;inicialização básica
@@ -380,6 +444,7 @@ Main:	        ENI                     ;inicialização básica
                 MOV M[column_index], R4
                 MOV R3, LINHA_SPAWN_CAUDA
                 CALL spawn_snake
+                CALL spawn_maca
 
                 ;ativando as interrupções vindas do temporizador
                 MOV R1, INT_MASK_VAL
@@ -408,16 +473,16 @@ Halt:           BR		Halt
 ;------------------------------------------------------------------------------
 ; Esqueleto função
 ;------------------------------------------------------------------------------
-funcao: PUSH R1 
-        PUSH R2
-        PUSH R3
+funcao:         PUSH R1 
+                PUSH R2
+                PUSH R3
 
 
 
-        POP R3
-        POP R2
-        POP R1
-        RET
+                POP R3
+                POP R2
+                POP R1
+                RET
 
 ;------------------------------------------------------------------------------
 ; Esqueleto  INTERRUPÇÃO
