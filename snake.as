@@ -51,7 +51,8 @@ MASCARA_XOR             EQU     B400h   ;bits de alimentação
 QTD_POSICOES            EQU     1482d   ;19 linhas X 78 colunas
 QTD_COLUNAS             EQU     78d
 QTD_LINHAS              EQU     19d
-TAMANHO_MAXIMO_SNAKE    EQU     100d
+TAMANHO_MAXIMO_SNAKE    EQU     3d
+COORDENADA_MSG_FINAL    EQU     0C23h
 
 
 
@@ -63,15 +64,17 @@ TAMANHO_MAXIMO_SNAKE    EQU     100d
 ;------------------------------------------------------------------------------
 ORIG 8000h
 
-print_text      WORD    0h      ;recebe endereço da string para ser impressa em pritnf
-text_index      WORD    0d
-column_index    WORD    0d
-corpo_snake     TAB     TAMANHO_MAXIMO_SNAKE    ;tabela com as posições dos gomos da snake
-tamanho_snake   WORD    3d      ;tamanho inicial da snake
-direcao         WORD    0d      ;direção inicial da snake
-tick            WORD    0d
-posicao_maca    WORD    0d
-seed            WORD    12345d
+print_text              WORD    0h      ;recebe endereço da string para ser impressa em pritnf
+text_index              WORD    0d
+column_index            WORD    0d
+corpo_snake             TAB     TAMANHO_MAXIMO_SNAKE    ;tabela com as posições dos gomos da snake
+tamanho_snake           WORD    3d      ;tamanho inicial da snake
+direcao                 WORD    0d      ;direção inicial da snake
+tick                    WORD    0d
+posicao_maca            WORD    0d
+seed                    WORD    12345d
+message_win             STR     'WIN!',FIM_TEXTO
+message_game_over       STR     'GAME OVER',FIM_TEXTO
 
 ;------------------------------------------------------------------------------
 ; ZONA III: definicao de tabela de interrupções
@@ -89,7 +92,7 @@ JMP     Main
 
 
 ;------------------------------------------------------------------------------
-;função para printar caracteres
+;função para printar um caracter
 ;------------------------------------------------------------------------------
 print:          PUSH R1 
                 PUSH R2
@@ -100,6 +103,31 @@ print:          PUSH R1
 
                 MOV     M[IO_WRITE], R2
 
+                POP R2
+                POP R1
+                RET
+
+
+
+;------------------------------------------------------------------------------
+;printar string
+;------------------------------------------------------------------------------
+print_string:   PUSH    R1 
+                PUSH    R2
+                PUSH    R3
+
+print_loop:     MOV     R2, M[R1]
+                CMP     R2, FIM_TEXTO
+                JMP.Z   print_end
+
+
+                MOV     M[CURSOR], R3
+                MOV     M[IO_WRITE], R2
+                INC     R3
+                INC     R1
+                JMP     print_loop
+
+print_end:      POP R3
                 POP R2
                 POP R1
                 RET
@@ -245,7 +273,7 @@ desenha_cabeca: CMP     R1, M[posicao_maca]     ;checando se a nova posição é
 
 comeu_maca:     MOV     R2, M[tamanho_snake]
                 CMP     R2, TAMANHO_MAXIMO_SNAKE
-                ;JMP.Z   ganhou
+                JMP.Z   ganhou
                 MOV     R1, M[posicao_maca]
                 MOV     M[R2 + corpo_snake], R1
 
@@ -264,11 +292,21 @@ mover_looping:  CMP R2, R0  ;passa todos os gomos da snake uma casa para trás
                 JMP     mover_looping
 
 mover_Endlooping:MOV    M[corpo_snake], R1
-                POP R4
-                POP R3
-                POP R2
-                POP R1
+                POP     R4
+                POP     R3
+                POP     R2
+                POP     R1
                 RET
+
+ganhou:         DSI
+                MOV     M[TIMER_CONTROL], R0
+
+                MOV     R1, message_win
+                MOV     R3, COORDENADA_MSG_FINAL
+                CALL    print_string
+fim_jogo:       BR     fim_jogo
+                
+                
 
 
 ;------------------------------------------------------------------------------
@@ -466,7 +504,7 @@ Cycle:          CALL le_teclado
                 CALL mover
                 JMP Cycle
 
-Halt:           BR		Halt
+;Halt:           BR		Halt
 
 
 
