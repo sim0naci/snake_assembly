@@ -51,8 +51,11 @@ MASCARA_XOR             EQU     B400h   ;bits de alimentação
 QTD_POSICOES            EQU     1482d   ;19 linhas X 78 colunas
 QTD_COLUNAS             EQU     78d
 QTD_LINHAS              EQU     19d
-TAMANHO_MAXIMO_SNAKE    EQU     3d
+TAMANHO_MAXIMO_SNAKE    EQU     7d
 COORDENADA_MSG_FINAL    EQU     0C23h
+COORDENADA_SCORE_TEXTO  EQU     0101h
+COORDENADA_SCORE_VALOR  EQU     0108h
+ASCII_ZERO              EQU     '0'
 
 
 
@@ -75,6 +78,8 @@ posicao_maca            WORD    0d
 seed                    WORD    12345d
 message_win             STR     'WIN!',FIM_TEXTO
 message_game_over       STR     'GAME OVER',FIM_TEXTO
+score                   WORD    0d
+message_score           STR     'SCORE', FIM_TEXTO
 
 ;------------------------------------------------------------------------------
 ; ZONA III: definicao de tabela de interrupções
@@ -254,7 +259,37 @@ mov_direita:    ADD     R1, COLUNA
                 MOV     M[CURSOR], R1
 
 
-desenha_cabeca: CMP     R1, M[posicao_maca]     ;checando se a nova posição é a maçã
+;vou adicionar aqui uma verificação de colisão
+desenha_cabeca: MOV     R3, R1
+                SHR     R3, ROW_SHIFT
+
+                CMP     R3, PRIMEIRA_LINHA_DO_MAPA
+                JMP.Z   game_over
+
+                CMP     R3, ULTIMA_LINHA_DO_MAPA
+                JMP.Z   game_over
+
+                MOV     R4, R1
+                AND     R4, 00FFh
+
+                CMP     R4, PRIMEIRA_COLUNA_DO_MAPA
+                JMP.Z   game_over
+
+                CMP     R4, ULTIMA_COLUNA_DO_MAPA
+                JMP.Z   game_over
+
+                MOV     R3, R0
+
+verifica_corpo: CMP     R3, R2
+                JMP.Z   sem_colisao
+
+                CMP     R1, M[R3+corpo_snake]
+                JMP.Z   game_over
+
+                INC     R3
+                JMP     verifica_corpo
+                
+sem_colisao:    CMP     R1, M[posicao_maca]     ;checando se a nova posição é a maçã
                 JMP.Z   comeu_maca
 
                 ;se não comeu, eu posso apagar um na calda, para adicionar um à frente
@@ -271,7 +306,9 @@ desenha_cabeca: CMP     R1, M[posicao_maca]     ;checando se a nova posição é
                 DEC     R2
                 JMP     mover_looping
 
-comeu_maca:     MOV     R2, M[tamanho_snake]
+comeu_maca:     INC     M[score]
+                CALL    print_score
+                MOV     R2, M[tamanho_snake]
                 CMP     R2, TAMANHO_MAXIMO_SNAKE
                 JMP.Z   ganhou
                 MOV     R1, M[posicao_maca]
@@ -305,6 +342,14 @@ ganhou:         DSI
                 MOV     R3, COORDENADA_MSG_FINAL
                 CALL    print_string
 fim_jogo:       BR     fim_jogo
+
+game_over:      DSI
+                MOV     M[TIMER_CONTROL], R0
+
+                MOV     R1, message_game_over
+                MOV     R3, COORDENADA_MSG_FINAL
+                CALL    print_string
+                JMP     fim_jogo
                 
                 
 
@@ -437,6 +482,39 @@ nova_posicao:   CALL    aleatorio       ;R1 fica com o numero aleatório
                                 RET
 
 
+
+;------------------------------------------------------------------------------
+; Esqueleto função
+;------------------------------------------------------------------------------
+print_score:    PUSH    R1
+                PUSH    R2
+                PUSH    R3
+
+                MOV     R1, M[score]
+                MOV     R2, 10d
+                DIV     R1, R2
+
+; Converte os algarismos para ASCII
+                ADD     R1, ASCII_ZERO
+                ADD     R2, ASCII_ZERO
+
+; Imprime a dezena
+                MOV     R3, COORDENADA_SCORE_VALOR
+                MOV     M[CURSOR], R3
+                MOV     M[IO_WRITE], R1
+
+; Imprime a unidade
+                INC     R3
+                MOV     M[CURSOR], R3
+                MOV     M[IO_WRITE], R2
+
+                POP     R3
+                POP     R2
+                POP     R1
+                RET
+
+
+
 Main:	        ENI                     ;inicialização básica
 		MOV	R1, INITIAL_SP
 		MOV	SP, R1
@@ -483,6 +561,12 @@ Main:	        ENI                     ;inicialização básica
                 MOV R3, LINHA_SPAWN_CAUDA
                 CALL spawn_snake
                 CALL spawn_maca
+
+                ;printando o score
+                MOV     R1, message_score
+                MOV     R3, COORDENADA_SCORE_TEXTO
+                CALL print_string
+                CALL print_score
 
                 ;ativando as interrupções vindas do temporizador
                 MOV R1, INT_MASK_VAL
