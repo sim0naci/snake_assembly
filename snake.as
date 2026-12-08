@@ -21,7 +21,7 @@ TIMER_COUNT             EQU     FFF6h
 TIMER_CONTROL           EQU     FFF7h
 INT_MASK                EQU     FFFAh   ;porto de interrupções
 INT_MASK_VAL            EQU     8000h   ;valor para ativar interrupções vondas do temporizador
-VELOCIDADE              EQU     2d
+VELOCIDADE              EQU     1d
 
 DIRECAO_CIMA            EQU     0d
 DIRECAO_BAIXO           EQU     1d 
@@ -36,8 +36,9 @@ TECLA_PARA_CIMA         EQU     'w'
 TECLA_PARA_BAIXO        EQU     's'
 TECLA_PARA_ESQUERDA     EQU     'a'
 TECLA_PARA_DIREITA      EQU     'd'
+TECLA_REINICIAR         EQU     'r'
 
-TAMANHO_INICIAL_SNAKE   EQU     3d
+TAMANHO_INICIAL_SNAKE   EQU     1d
 
 LINHA                   EQU     0100h
 COLUNA                  EQU     0001h
@@ -51,7 +52,7 @@ MASCARA_XOR             EQU     B400h   ;bits de alimentação
 QTD_POSICOES            EQU     1482d   ;19 linhas X 78 colunas
 QTD_COLUNAS             EQU     78d
 QTD_LINHAS              EQU     19d
-TAMANHO_MAXIMO_SNAKE    EQU     7d
+TAMANHO_MAXIMO_SNAKE    EQU     100d
 COORDENADA_MSG_FINAL    EQU     0C23h
 COORDENADA_SCORE_TEXTO  EQU     0101h
 COORDENADA_SCORE_VALOR  EQU     0108h
@@ -174,7 +175,8 @@ printfloopwall: CMP     R1, R3
                 INC     R1                      ;incrementando a linha
                 JMP     printfloopwall
 
-printfEndLoopwall:MOV     M[column_index], R0     ;zera a variavel column_index
+printfEndLoopwall: CALL print
+                MOV     M[column_index], R0     ;zera a variavel column_index
 
                 POP R3
                 POP R2
@@ -240,6 +242,7 @@ mover:          PUSH R1
 
                 CMP     R3, DIRECAO_ESQUERDA
                 JMP.Z   mov_esquerda
+
 
                 JMP     mov_direita
 
@@ -341,7 +344,6 @@ ganhou:         DSI
                 MOV     R1, message_win
                 MOV     R3, COORDENADA_MSG_FINAL
                 CALL    print_string
-fim_jogo:       BR     fim_jogo
 
 game_over:      DSI
                 MOV     M[TIMER_CONTROL], R0
@@ -349,7 +351,7 @@ game_over:      DSI
                 MOV     R1, message_game_over
                 MOV     R3, COORDENADA_MSG_FINAL
                 CALL    print_string
-                JMP     fim_jogo
+                JMP     Halt
                 
                 
 
@@ -406,16 +408,24 @@ le_teclado:     PUSH R1
                 MOV M[direcao], R2
 
                 tecla_d: CMP R1, TECLA_PARA_DIREITA
-                JMP.NZ fim_teclado
+                JMP.NZ tecla_r
                 CMP R2, DIRECAO_ESQUERDA
                 JMP.Z fim_teclado
                 MOV R2, DIRECAO_DIREITA
                 MOV M[direcao], R2
 
+                tecla_r: CMP    R1, TECLA_REINICIAR
+                JMP.Z   reiniciar
+
 
 fim_teclado:    POP R2
                 POP R1
                 RET
+
+
+reiniciar:      DSI
+                MOV     M[TIMER_CONTROL], R0
+                JMP     Main
 
 
 
@@ -543,13 +553,13 @@ Main:	        ENI                     ;inicialização básica
 
                 ;--- parede esquerda ---
                 MOV R1, PRIMEIRA_LINHA_DO_MAPA                  
-                MOV R3, ULTIMA_LINHA_DO_MAPA   ;a função printwal para antes de printar a ultima linha               
+                MOV R3, ULTIMA_LINHA_DO_MAPA              
                 MOV M[column_index], R0        ;coluna que printwall vai usar
                 CALL Printwall
 
                 ;--- parede direita ---
                 MOV R1, PRIMEIRA_LINHA_DO_MAPA
-                MOV R3, ULTIMA_LINHA_DO_MAPA   ;a função printwal para antes de printar a ultima linha
+                MOV R3, ULTIMA_LINHA_DO_MAPA
                 MOV R4, ULTIMA_COLUNA_DO_MAPA
                 MOV M[column_index], R4        ;coluna que printwall vai usar
                 CALL Printwall
@@ -558,7 +568,8 @@ Main:	        ENI                     ;inicialização básica
                 MOV R1, LINHA_SPAWN_CABECA
                 MOV R4, COLUNA_SPAWN 
                 MOV M[column_index], R4
-                MOV R3, LINHA_SPAWN_CAUDA
+                MOV R3, TAMANHO_INICIAL_SNAKE
+                ADD R3, LINHA_SPAWN_CABECA
                 CALL spawn_snake
                 CALL spawn_maca
 
@@ -588,7 +599,14 @@ Cycle:          CALL le_teclado
                 CALL mover
                 JMP Cycle
 
-;Halt:           BR		Halt
+Halt:           MOV     R1, M[IO_STATUS]
+                CMP     R1,R0
+                JMP.Z   Halt
+
+                MOV     R1, M[IO_READ]
+                CMP     R1, TECLA_REINICIAR
+                JMP     Main
+                BR		Halt
 
 
 

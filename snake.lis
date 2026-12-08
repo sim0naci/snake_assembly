@@ -22,7 +22,7 @@
 	TIMER_CONTROL                    FFF7         CONSTANT
 	INT_MASK                         FFFA         CONSTANT
 	INT_MASK_VAL                     8000         CONSTANT
-	VELOCIDADE                       0002         CONSTANT
+	VELOCIDADE                       0001         CONSTANT
 	DIRECAO_CIMA                     0000         CONSTANT
 	DIRECAO_BAIXO                    0001         CONSTANT
 	DIRECAO_ESQUERDA                 0002         CONSTANT
@@ -34,7 +34,8 @@
 	TECLA_PARA_BAIXO                 0073         CONSTANT
 	TECLA_PARA_ESQUERDA              0061         CONSTANT
 	TECLA_PARA_DIREITA               0064         CONSTANT
-	TAMANHO_INICIAL_SNAKE            0003         CONSTANT
+	TECLA_REINICIAR                  0072         CONSTANT
+	TAMANHO_INICIAL_SNAKE            0001         CONSTANT
 	LINHA                            0100         CONSTANT
 	COLUNA                           0001         CONSTANT
 	PRIMEIRA_LINHA_DO_MAPA           0003         CONSTANT
@@ -45,7 +46,7 @@
 	QTD_POSICOES                     05CA         CONSTANT
 	QTD_COLUNAS                      004E         CONSTANT
 	QTD_LINHAS                       0013         CONSTANT
-	TAMANHO_MAXIMO_SNAKE             0007         CONSTANT
+	TAMANHO_MAXIMO_SNAKE             0064         CONSTANT
 	COORDENADA_MSG_FINAL             0C23         CONSTANT
 	COORDENADA_SCORE_TEXTO           0101         CONSTANT
 	COORDENADA_SCORE_VALOR           0108         CONSTANT
@@ -54,15 +55,15 @@
 	text_index                       8001         VARIABLE
 	column_index                     8002         VARIABLE
 	corpo_snake                      8003            TABLE
-	tamanho_snake                    800A         VARIABLE
-	direcao                          800B         VARIABLE
-	tick                             800C         VARIABLE
-	posicao_maca                     800D         VARIABLE
-	seed                             800E         VARIABLE
-	message_win                      800F           STRING
-	message_game_over                8014           STRING
-	score                            801E         VARIABLE
-	message_score                    801F           STRING
+	tamanho_snake                    8067         VARIABLE
+	direcao                          8068         VARIABLE
+	tick                             8069         VARIABLE
+	posicao_maca                     806A         VARIABLE
+	seed                             806B         VARIABLE
+	message_win                      806C           STRING
+	message_game_over                8071           STRING
+	score                            807B         VARIABLE
+	message_score                    807C           STRING
 	INT15                            FE0F         VARIABLE
 	print                            0002            LABEL
 	print_string                     000E            LABEL
@@ -74,37 +75,39 @@
 	Printwall                        0035            LABEL
 	printfloopwall                   0038            LABEL
 	printfEndLoopwall                0040            LABEL
-	spawn_snake                      0046            LABEL
-	printfsnake                      004E            LABEL
-	printfEndsnake                   005D            LABEL
-	mover                            0065            LABEL
-	mov_cima                         007F            LABEL
-	mov_baixo                        0085            LABEL
-	mov_esquerda                     008B            LABEL
-	mov_direita                      0091            LABEL
-	desenha_cabeca                   0095            LABEL
-	verifica_corpo                   00AB            LABEL
-	sem_colisao                      00B5            LABEL
-	comeu_maca                       00CC            LABEL
-	mover_looping                    00E0            LABEL
-	mover_Endlooping                 00EC            LABEL
-	ganhou                           00F3            LABEL
-	fim_jogo                         00FC            LABEL
-	game_over                        00FD            LABEL
-	int_timer                        0108            LABEL
-	le_teclado                       0117            LABEL
-	tecla_s                          012E            LABEL
-	tecla_a                          013A            LABEL
-	tecla_d                          0146            LABEL
-	fim_teclado                      0152            LABEL
-	aleatorio                        0155            LABEL
-	fim_aleatorio                    015C            LABEL
-	spawn_maca                       015F            LABEL
-	nova_posicao                     0162            LABEL
-	verifica_maca                    0171            LABEL
-	desenha_maca                     017C            LABEL
-	print_score                      0188            LABEL
-	Main                             01A3            LABEL
-	Cycle                            01F7            LABEL
-	funcao                           0204            LABEL
-	interrupcao                      020B            LABEL
+	spawn_snake                      0048            LABEL
+	printfsnake                      0050            LABEL
+	printfEndsnake                   005F            LABEL
+	mover                            0067            LABEL
+	mov_cima                         0081            LABEL
+	mov_baixo                        0087            LABEL
+	mov_esquerda                     008D            LABEL
+	mov_direita                      0093            LABEL
+	desenha_cabeca                   0097            LABEL
+	verifica_corpo                   00AD            LABEL
+	sem_colisao                      00B7            LABEL
+	comeu_maca                       00CE            LABEL
+	mover_looping                    00E2            LABEL
+	mover_Endlooping                 00EE            LABEL
+	ganhou                           00F5            LABEL
+	game_over                        00FE            LABEL
+	int_timer                        0109            LABEL
+	le_teclado                       0118            LABEL
+	tecla_s                          012F            LABEL
+	tecla_a                          013B            LABEL
+	tecla_d                          0147            LABEL
+	tecla_r                          0153            LABEL
+	fim_teclado                      0157            LABEL
+	reiniciar                        015A            LABEL
+	aleatorio                        015F            LABEL
+	fim_aleatorio                    0166            LABEL
+	spawn_maca                       0169            LABEL
+	nova_posicao                     016C            LABEL
+	verifica_maca                    017B            LABEL
+	desenha_maca                     0186            LABEL
+	print_score                      0192            LABEL
+	Main                             01AD            LABEL
+	Cycle                            0203            LABEL
+	Halt                             0210            LABEL
+	funcao                           021C            LABEL
+	interrupcao                      0223            LABEL
